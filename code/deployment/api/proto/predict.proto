@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package api.model.v1;
+
+option go_package = "github.com/merkulovlad/PMLDLAssignment1/deployment/api/proto;proto";
+
+import "google/protobuf/struct.proto";
+
+service ModelService {
+  rpc Predict (PredictRequest) returns (PredictResponse) {}
+}
+
+message PredictRequest {
+  google.protobuf.Struct features = 1;
+}
+
+message PredictResponse {
+  double price = 1;
+}

@@ -1,0 +1,15 @@
+# Python Model Service Dependencies (Python 3.12 + macOS ARM compatible)
+
+grpcio==1.60.0
+grpcio-tools==1.60.0
+
+# Data stack
+pandas==2.1.4          # works with numpy 1.26.x
+numpy==1.26.4          # first version with Python 3.12 wheels
+
+# ML libraries
+catboost==1.2.5        # 1.2.2 has no official 3.12 wheels, upgrade to 1.2.5
+scikit-learn==1.3.2    # works fine with Python 3.12 and numpy 1.26.x
+
+# Env management
+python-dotenv==1.0.0

@@ -1,0 +1,14 @@
+.DS_Store
+.vscode/
+.env
+*.env
+bin/
+build/
+*.exe
+*.test
+*.out
+catboost_info/
+models/artifacts/**
+*.log
+__pycache__/
+env/
