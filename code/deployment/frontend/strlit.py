@@ -1,8 +1,10 @@
+import json
 import os
-import streamlit as st
+
 import pandas as pd
+import requests
+import streamlit as st
 from pandas.api.types import is_numeric_dtype
-import json, requests
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8080").rstrip("/")
 API_URL = f"{BACKEND_URL}/predict"
@@ -20,7 +22,7 @@ feature_columns = df.columns.tolist()
 st.title("🏡 House Price Predictor")
 
 # sidebar: pick a row
-row_idx = st.sidebar.number_input("Pick sample row", 0, len(df)-1, 0)
+row_idx = st.sidebar.number_input("Pick sample row", 0, len(df) - 1, 0)
 row = df.iloc[row_idx]
 
 features = {}
@@ -43,6 +45,6 @@ if st.button("Predict"):
         if price is None:
             st.warning("Prediction succeeded but response has no price field")
         else:
-            st.success(f"Predicted price: ${price/1000:.2f}K")
+            st.success(f"Predicted price: ${price / 1000:.2f}K")
     else:
         st.error(resp.text)

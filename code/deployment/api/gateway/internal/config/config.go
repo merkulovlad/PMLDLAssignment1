@@ -75,4 +75,3 @@ func MustLoad() *Config {
 		},
 	}
 }
-

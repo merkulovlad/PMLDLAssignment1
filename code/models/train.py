@@ -1,9 +1,15 @@
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import mean_squared_error
-from catboost import CatBoostRegressor, Pool
-import numpy as np
-from code.models.utils import setup_logging, load_data, save_artifacts, save_categorical_indices
 from code.datasets.preprocess import preprocessing_train
+from code.models.utils import (
+    load_data,
+    save_artifacts,
+    save_categorical_indices,
+    setup_logging,
+)
+
+import numpy as np
+from catboost import CatBoostRegressor, Pool
+from sklearn.metrics import mean_squared_error
+from sklearn.model_selection import train_test_split
 
 # Setup logging
 logger = setup_logging(log_level="INFO", log_file="models/training.log")
@@ -39,7 +45,7 @@ model = CatBoostRegressor(
     od_type="Iter",
     od_wait=100,
     random_seed=42,
-    verbose=200
+    verbose=200,
 )
 
 model.fit(train_pool, eval_set=val_pool, use_best_model=True)
@@ -62,7 +68,7 @@ save_artifacts(
     params=params,
     feature_columns=list(X.columns),
     artifacts_dir="models/artifacts",
-    logger=logger
+    logger=logger,
 )
 
 # Also save categorical indices separately for compatibility

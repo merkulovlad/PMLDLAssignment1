@@ -1,18 +1,18 @@
 import os
 import threading
-from concurrent import futures
-from pathlib import Path
-from typing import Dict, Any
-
-import grpc
-import pandas as pd
-import numpy as np
-from dotenv import load_dotenv
-from google.protobuf.struct_pb2 import Struct, Value as PBValue
-
 from code.deployment.api.models_service import predict_pb2, predict_pb2_grpc
 from code.deployment.api.models_service.preprocess_infer import preprocessing_infer
-from code.models.utils import setup_logging, load_artifacts
+from code.models.utils import load_artifacts, setup_logging
+from concurrent import futures
+from pathlib import Path
+from typing import Any, Dict
+
+import grpc
+import numpy as np
+import pandas as pd
+from dotenv import load_dotenv
+from google.protobuf.struct_pb2 import Struct
+from google.protobuf.struct_pb2 import Value as PBValue
 
 ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 load_dotenv(ENV_PATH)
@@ -40,6 +40,7 @@ _ARTIFACTS = {
     "feature_columns": None,
     "cat_cols": set(),
 }
+
 
 def get_artifacts():
     if _ARTIFACTS["loaded"]:
@@ -87,11 +88,13 @@ def _pbvalue_to_py(v: PBValue) -> Any:
     # null_value / list_value / struct_value -> treat as None or flatten if needed
     return None
 
+
 def struct_to_dict(s: Struct) -> Dict[str, Any]:
     out: Dict[str, Any] = {}
     for k, v in s.fields.items():
         out[k] = _pbvalue_to_py(v)
     return out
+
 
 class ModelService(predict_pb2_grpc.ModelServiceServicer):
     def Predict(self, request, context):
@@ -134,6 +137,7 @@ class ModelService(predict_pb2_grpc.ModelServiceServicer):
         price = float(np.expm1(log_price))
         return predict_pb2.PredictResponse(price=price)
 
+
 def serve():
     try:
         port = int(GRPC_PORT)
@@ -150,6 +154,7 @@ def serve():
     logger.info("gRPC listening on :%d | artifacts=%s", port, ARTIFACTS_DIR)
     server.start()
     server.wait_for_termination()
+
 
 if __name__ == "__main__":
     serve()
