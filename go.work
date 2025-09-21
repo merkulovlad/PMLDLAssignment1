@@ -1,3 +1,6 @@
 go 1.21
 
-use ./code/deployment/api
+use (
+	./code/deployment/api/gateway
+	./code/deployment/api/proto
+)

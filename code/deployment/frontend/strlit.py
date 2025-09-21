@@ -1,9 +1,11 @@
+import os
 import streamlit as st
 import pandas as pd
 from pandas.api.types import is_numeric_dtype
 import json, requests
 
-API_URL = "http://localhost:8080/predict"
+BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8080").rstrip("/")
+API_URL = f"{BACKEND_URL}/predict"
 
 # load dataset
 df = pd.read_csv("data/test.csv").drop(columns=["Id"])

@@ -62,3 +62,7 @@ func (h *Handler) getPredictHandler(c *fiber.Ctx) error {
 		"price": response.Price,
 	})
 }
+
+func (h *Handler) healthHandler(c *fiber.Ctx) error {
+	return c.Status(fiber.StatusOK).JSON(fiber.Map{"status": "ok"})
+}

@@ -1,0 +1,65 @@
+# docker-compose.yml (place this at the repo root)
+services:
+  models_service:
+    build:
+      context: .
+      dockerfile: code/deployment/api/models_service/Dockerfile
+    container_name: hp_models_service
+    environment:
+      - ARTIFACTS_DIR=/models/artifacts
+      - GRPC_PORT=50051
+    volumes:
+      # read-only mount of trained artifacts
+      - ./models/artifacts:/models/artifacts:ro
+    expose:
+      - "50051"     # internal-only; reachable as models_service:50051
+    # uncomment if you want to hit it from the host for debugging
+    # ports:
+    #   - "50051:50051"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; s=socket.socket(); s.connect(('127.0.0.1', 50051)); s.close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  gateway:
+    build:
+      context: ./code/deployment/api
+      dockerfile: gateway/Dockerfile
+    container_name: hp_gateway
+    depends_on:
+      models_service:
+        condition: service_healthy
+    environment:
+      - SERVER_HOST=0.0.0.0
+      - SERVER_PORT=8080
+      - LOG_FILENAME=logs/backend.log
+      - LOG_LEVEL=debug
+      - LOG_TO_CONSOLE=true
+      - GRPC_HOST=models_service
+      - GRPC_PORT=50051
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/healthz > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    ports:
+      - "8080:8080"
+
+
+  frontend:
+    build:
+      context: .
+      dockerfile: code/deployment/frontend/Dockerfile
+    container_name: hp_frontend
+    depends_on:
+      gateway:
+        condition: service_healthy
+    environment:
+      # your Streamlit app can read this to call the gateway
+      - BACKEND_URL=http://gateway:8080
+      - STREAMLIT_PORT=8501
+    command: ["streamlit", "run", "strlit.py", "--server.port=8501", "--server.address=0.0.0.0"]
+    ports:
+      - "8501:8501"
